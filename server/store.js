@@ -15,19 +15,24 @@ export async function createStore(uri) {
     memory = []
   if (uri) {
     client = new MongoClient(uri, { serverSelectionTimeoutMS: 6000 })
-    await client.connect()
-    db = client.db(applicationDatabase(uri))
-    const docs = db.collection('policies')
-    await docs.createIndex({ id: 1 }, { unique: true })
-    await docs.createIndex({ key: 1, scope: 1, version: 1 }, { unique: true })
-    await docs.createIndex({ key: 1, scope: 1, effective: 1 }, { unique: true })
-    await docs.createIndex({ status: 1, scope: 1, effective: -1 })
-    await db.collection('audit').createIndex({ at: 1 }, { expireAfterSeconds: 30 * 86400 })
+    try {
+      await client.connect()
+      db = client.db(applicationDatabase(uri))
+      const docs = db.collection('policies')
+      await docs.createIndex({ id: 1 }, { unique: true })
+      await docs.createIndex({ key: 1, scope: 1, version: 1 }, { unique: true })
+      await docs.createIndex({ key: 1, scope: 1, effective: 1 }, { unique: true })
+      await docs.createIndex({ status: 1, scope: 1, effective: -1 })
+      await db.collection('audit').createIndex({ at: 1 }, { expireAfterSeconds: 30 * 86400 })
+      await db.collection('shopping_sessions').createIndex({ changed: 1 }, { expireAfterSeconds: 30 * 86400 })
+    } catch (err) {
+      await client.close().catch(() => {})
+      throw err
+    }
   }
   const col = db?.collection('policies')
   const shoppers = db?.collection('shopping_sessions'),
     guests = new Map()
-  if (shoppers) await shoppers.createIndex({ changed: 1 }, { expireAfterSeconds: 30 * 86400 })
   return {
     persistent: !!db,
     catalog: createCatalog(db),
@@ -111,4 +116,19 @@ export async function createStore(uri) {
     },
   }
 }
+// Opt in only for a locked demo. Never switch a running service between
+// persistent and temporary data during a request.
+export async function openWebStore(env) {
+  try {
+    return await createStore(env.MONGODB_URI)
+  } catch {
+    // Driver errors may contain hostnames or credentials. Never log the URI.
+    if (env.ALLOW_DEMO_FALLBACK !== 'true' || (env.ADMIN_TOKEN || '').length < 20) {
+      throw new Error('MongoDB startup failed. Check MONGODB_URI, Atlas network access and database permissions.')
+    }
+    console.warn('MongoDB unavailable at startup. Using temporary demo storage until the next restart.')
+    return createStore()
+  }
+}
+
 export { samples }

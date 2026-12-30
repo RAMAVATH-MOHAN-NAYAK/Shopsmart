@@ -51,6 +51,8 @@ test('React views render from a dynamic API payload, including retired cart line
           React.createElement(Component),
         ),
       )
+    assert.match(render(Header), /Data resets on restart/)
+    assert.doesNotMatch(render(Header, { docs: { demo: false } }), /Data resets on restart/)
     for (const Page of [
       Header,
       Footer,

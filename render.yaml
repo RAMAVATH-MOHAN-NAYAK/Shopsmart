@@ -19,6 +19,8 @@ services:
         generateValue: true
       - key: READER_TOKEN
         generateValue: true
+      - key: ALLOW_DEMO_FALLBACK
+        value: "true"
       - key: MONGODB_URI
         sync: false
       - key: GEMINI_API_KEY

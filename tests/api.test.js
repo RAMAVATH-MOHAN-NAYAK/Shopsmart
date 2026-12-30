@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { MongoClient } from 'mongodb'
 import express from 'express'
 import { createAPI } from '../server/app.js'
-import { applicationDatabase, createStore } from '../server/store.js'
+import { applicationDatabase, createStore, openWebStore } from '../server/store.js'
 import { readFile } from 'node:fs/promises'
 
 test('Cluster-only URIs use shopsmart and named databases are preserved', () => {
@@ -20,6 +20,24 @@ test('Cluster-only URIs use shopsmart and named databases are preserved', () => 
     'mongodb://localhost:27017,localhost:27018/custom?replicaSet=rs0',
     'mongodb://localhost:27017/test',
   ]) assert.equal(applicationDatabase(uri), undefined)
+})
+
+test('Failed database setup only falls back for explicitly enabled, locked demos', async (t) => {
+  const invalid = { MONGODB_URI: 'invalid-uri' }
+  const token = randomUUID()
+  await assert.rejects(openWebStore({ ...invalid, ADMIN_TOKEN: token }), /MongoDB startup failed/)
+  await assert.rejects(openWebStore({ ...invalid, ALLOW_DEMO_FALLBACK: 'true' }), /MongoDB startup failed/)
+  const env = { ...invalid, ALLOW_DEMO_FALLBACK: 'true', ADMIN_TOKEN: token }
+  const store = await openWebStore(env)
+  const app = express().use('/api', createAPI(store, env))
+  const server = app.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(async () => { server.close(); await store.close() })
+  const root = 'http://127.0.0.1:' + server.address().port + '/api'
+  const response = await fetch(root + '/health')
+  assert.deepEqual(await response.json(), { ok: true, locked: true, demo: true })
+  assert.equal((await fetch(root + '/library')).status, 401)
+  assert.ok((await store.catalog.list()).length > 1000)
 })
 
 async function exercise(t, uri) {

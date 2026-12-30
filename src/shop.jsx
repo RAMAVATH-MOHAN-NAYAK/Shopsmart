@@ -260,7 +260,7 @@ const nav = [
   ['knowledge', 'Knowledge Assistant'],
 ]
 export function Header() {
-  const { page, value, cart, saved, compare, profile, catalog, orders, admin, showSupport } = useShop()
+  const { page, value, cart, saved, compare, profile, catalog, orders, admin, docs, showSupport } = useShop()
   const [input, set] = useState(''),
     [menu, setMenu] = useState(false),
     [focus, setFocus] = useState(false)
@@ -284,7 +284,7 @@ export function Header() {
       <div className="utility">
         <div className="wrap between">
           <span>
-            <Truck size={15} /> Shopping demo · No payment required
+            <Truck size={15} /> {docs?.demo ? 'Demo · Data resets on restart' : 'Shopping demo · No payment required'}
           </span>
           <div>
             <a href="#/knowledge/What%20is%20the%20return%20policy%3F">Delivery &amp; returns</a>

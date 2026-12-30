@@ -108,7 +108,7 @@ npm run dev
 5. Open [ShopSmart AI](http://127.0.0.1:5000). Copy the value of ADMIN_TOKEN from the generated .env into the workspace login. For read-only document access sign in using READER_TOKEN. Keep both tokens private. The setup command leaves an existing .env untouched.
 6. Open **Operations → System health** to check MongoDB, product count and feed results. Use **Sync retailer catalog** for an on-demand update. An automatic sync starts in the background when due, so the first page can open immediately using saved records.
 
-For a temporary local demo before setting up MongoDB, run `npm ci` and `npm run dev` without a .env file. That mode stores records in process memory, uses fictional sample policies and resets on restart. A configured database connection failure stops startup.
+For a temporary local demo before setting up MongoDB, run `npm ci` and `npm run dev` without a .env file. That mode stores records in process memory, uses fictional sample policies and resets on restart. A configured database connection failure stops local startup by default.
 
 ## Try the two assistants
 
@@ -151,10 +151,12 @@ Back up the database, keep the existing MongoDB URI and role tokens, remove prev
 1. Open the deployment link above and sign in to Render. Confirm that the repository is `RAMAVATH-MOHAN-NAYAK/Shopsmart` on branch `main`. Review the single free web service. For a fork, choose **New → Blueprint** and select your own repository.
 2. In the initial Blueprint form, enter the MongoDB Atlas connection string in `MONGODB_URI` and the Gemini key in `GEMINI_API_KEY`. Both settings use [private Blueprint inputs](https://render.com/docs/blueprint-spec#prompting-for-secret-values). Keep their values out of GitHub and the browser bundle. For an existing service, add or replace these settings under **Environment**, then save and redeploy.
 3. A connection string ending at the cluster hostname or a bare slash uses the **shopsmart** database. A database path in the connection string takes precedence. Grant the application user read/write access to the intended database. Allow the service's outbound IP ranges in Atlas. The local Compose service is for development only.
-4. Deploy the Blueprint. After the build, open the service URL and check `/api/health`. Expect `ok: true`, `locked: true` and `demo: false` with MongoDB connected. A database connection error stops startup to prevent silent data loss.
+4. Deploy the Blueprint. After the build, open the service URL and check `/api/health`. Expect `ok: true`, `locked: true` and `demo: false` with MongoDB connected. If `demo: true` appears, MongoDB is offline or unconfigured. Verify the URI, credentials and Atlas access list before using real data.
 5. In the service's **Environment** page, copy the generated `READER_TOKEN` for shopping or `ADMIN_TOKEN` for managing the policy library. Keep both private. Sign in to ShopSmart, check **Operations → System health**, test a recommendation and confirm that a policy answer cites an approved document.
 
-The initial Blueprint asks for both secrets. A manual deployment without a database uses temporary memory. Without a Gemini key, product recommendations use catalog facts. A free web service can sleep while idle, so background imports only run while the process is awake. See [Render free service limits](https://render.com/docs/free).
+The Blueprint sets `ALLOW_DEMO_FALLBACK=true` so a locked demonstration can start if Atlas rejects the connection. The header warns that data resets on restart. Cart changes, simulated orders and uploads in memory disappear on restart and never migrate to Atlas. Use only sample material until `/api/health` shows `demo: false`. After correcting the connection, restart the service. For a persistent installation set `ALLOW_DEMO_FALLBACK` to `"false"` in the Blueprint and keep `MONGODB_URI` configured. The server never switches data stores during a running session.
+
+Without a working Gemini key, product recommendations use catalog facts. A free web service can sleep while idle, so background imports only run while the process is awake. See [Render free service limits](https://render.com/docs/free).
 
 | Manual deployment setting | Value |
 | --- | --- |

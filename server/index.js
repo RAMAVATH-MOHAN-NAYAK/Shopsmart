@@ -4,7 +4,7 @@ import { scheduleCatalog } from './catalog.js'
 import { makeAI } from './gemini.js'
 import { fileURLToPath } from 'node:url'
 import { createAPI } from './app.js'
-import { createStore } from './store.js'
+import { openWebStore } from './store.js'
 
 const dev = process.argv.includes('--dev')
 const env = process.env
@@ -12,7 +12,7 @@ const port = Number(env.PORT || 5000)
 const host = env.HOST || (env.RENDER === 'true' ? '0.0.0.0' : '127.0.0.1')
 if (!['127.0.0.1', 'localhost', '::1'].includes(host) && (dev || !env.ADMIN_TOKEN))
   throw Error('External hosting requires a production build and ADMIN_TOKEN.')
-const store = await createStore(env.MONGODB_URI)
+const store = await openWebStore(env)
 const app = express()
 app.disable('x-powered-by')
 if (env.RENDER === 'true') app.set('trust proxy', 1)
