@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: shopsmart-gemini
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: READER_TOKEN
+        generateValue: true
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: CATALOG_SYNC_MINUTES
+        value: "60"
+      - key: CATALOG_PAGES
+        value: "1"

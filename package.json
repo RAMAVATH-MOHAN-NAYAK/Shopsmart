@@ -1,0 +1,36 @@
+{
+  "name": "shopsmart-gemini",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server/index.js --dev",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "build": "vite build",
+    "test": "node --test tests/*.test.js",
+    "reindex": "node --env-file-if-exists=.env server/reindex.js",
+    "setup": "node server/setup.js",
+    "catalog:sync": "node --env-file-if-exists=.env server/sync.js",
+    "catalog:info": "node server/info.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/manrope": "^5.2.5",
+    "compression": "^1.8.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "he": "^2.0.0",
+    "lucide-react": "^0.545.0",
+    "mongodb": "^7.0.0",
+    "multer": "^2.1.1",
+    "pdfjs-dist": "^5.4.296",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.0"
+  }
+}

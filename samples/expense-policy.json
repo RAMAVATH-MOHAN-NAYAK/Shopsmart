@@ -1,0 +1,12 @@
+{
+  "sections": [
+    {
+      "section": "Travel expenses",
+      "text": "Northwind employees must submit travel expenses within 10 business days after returning from a trip. Attach a receipt for every claim."
+    },
+    {
+      "section": "Approval",
+      "text": "The department manager approves expense claims before finance processes the reimbursement."
+    }
+  ]
+}
