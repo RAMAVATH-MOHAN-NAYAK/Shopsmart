@@ -146,13 +146,15 @@ Back up the database, keep the existing MongoDB URI and role tokens, remove prev
 
 [render.yaml](render.yaml) defines a single free Node web service in Singapore. It builds React, starts Express, generates separate admin and reader tokens, and checks `/api/health`. The browser and API use the same hostname.
 
-1. Use the GitHub repository and branch containing this project. The repository root should contain `render.yaml` and `package.json`. When uploading an extracted ZIP, include the hidden configuration templates and exclude `.env`, `node_modules` and `dist`.
-2. In [Render](https://dashboard.render.com/), choose **New → Blueprint**, authorize the repository and choose the branch containing this project. Review the free web service and apply the Blueprint. See [Render Blueprint setup](https://render.com/docs/infrastructure-as-code).
-3. For persistence, add `MONGODB_URI` with a database name to the service's **Environment**. In Atlas, allow the web service's outbound addresses and grant its database user read/write access to the application database. The local Compose service is for development only.
-4. To enable Gemini, add `GEMINI_API_KEY` as a private environment variable in Render. Save and redeploy. Never paste credentials in the YAML. Keep the generated `ADMIN_TOKEN` and `READER_TOKEN` private. Use one of them at the workspace sign-in screen.
-5. Open the service URL and check `/api/health`. Expect `ok: true`, `locked: true` and `demo: false` with MongoDB configured. Check **Operations → System health**, test a recommendation, approve a sample document and confirm that the answer cites it.
+[Deploy ShopSmart to Render](https://render.com/deploy?repo=https://github.com/RAMAVATH-MOHAN-NAYAK/Shopsmart)
 
-Without the two optional secrets, the Blueprint starts in a locked, temporary demo with local recommendations. In-memory data disappears on restart. A free web service can sleep while idle, so background imports only run while the process is awake. See [Render free service limits](https://render.com/docs/free).
+1. Open the deployment link above and sign in to Render. Confirm that the repository is `RAMAVATH-MOHAN-NAYAK/Shopsmart` on branch `main`. Review the single free web service. For a fork, choose **New → Blueprint** and select your own repository.
+2. In the initial Blueprint form, enter the MongoDB Atlas connection string in `MONGODB_URI` and the Gemini key in `GEMINI_API_KEY`. Both settings use [private Blueprint inputs](https://render.com/docs/blueprint-spec#prompting-for-secret-values). Keep their values out of GitHub and the browser bundle. For an existing service, add or replace these settings under **Environment**, then save and redeploy.
+3. A connection string ending at the cluster hostname or a bare slash uses the **shopsmart** database. A database path in the connection string takes precedence. Grant the application user read/write access to the intended database. Allow the service's outbound IP ranges in Atlas. The local Compose service is for development only.
+4. Deploy the Blueprint. After the build, open the service URL and check `/api/health`. Expect `ok: true`, `locked: true` and `demo: false` with MongoDB connected. A database connection error stops startup to prevent silent data loss.
+5. In the service's **Environment** page, copy the generated `READER_TOKEN` for shopping or `ADMIN_TOKEN` for managing the policy library. Keep both private. Sign in to ShopSmart, check **Operations → System health**, test a recommendation and confirm that a policy answer cites an approved document.
+
+The initial Blueprint asks for both secrets. A manual deployment without a database uses temporary memory. Without a Gemini key, product recommendations use catalog facts. A free web service can sleep while idle, so background imports only run while the process is awake. See [Render free service limits](https://render.com/docs/free).
 
 | Manual deployment setting | Value |
 | --- | --- |
@@ -160,7 +162,8 @@ Without the two optional secrets, the Blueprint starts in a locked, temporary de
 | Start and health check | `npm start`, `/api/health` |
 | Networking | `HOST=0.0.0.0`, Render supplies `PORT` |
 | Access | Generate distinct random `ADMIN_TOKEN` and `READER_TOKEN` values of at least 20 characters each |
-| Optional | `MONGODB_URI`, `GEMINI_API_KEY`, `COMPANY_NAME`, `CATALOG_PAGES`, `CATALOG_SYNC_MINUTES` |
+| Private inputs | `MONGODB_URI`, `GEMINI_API_KEY` |
+| Optional | `COMPANY_NAME`, `CATALOG_PAGES`, `CATALOG_SYNC_MINUTES` |
 
 ## Catalog data
 

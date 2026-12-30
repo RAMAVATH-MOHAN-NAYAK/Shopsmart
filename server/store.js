@@ -3,6 +3,12 @@ import { MongoClient } from 'mongodb'
 import { checkDuplicate, InputError, summary, today } from '../shared/documents.js'
 import { samples } from '../shared/examples.js'
 
+// Preserve a database named in the URI. Bare Atlas connection strings should
+// use ShopSmart's own database without changing the authentication database.
+export function applicationDatabase(uri) {
+  return /^mongodb(?:\+srv)?:\/\/[^/?#]+\/[^/?#]+/i.test(uri) ? undefined : 'shopsmart'
+}
+
 export async function createStore(uri) {
   let db,
     client,
@@ -10,7 +16,7 @@ export async function createStore(uri) {
   if (uri) {
     client = new MongoClient(uri, { serverSelectionTimeoutMS: 6000 })
     await client.connect()
-    db = client.db()
+    db = client.db(applicationDatabase(uri))
     const docs = db.collection('policies')
     await docs.createIndex({ id: 1 }, { unique: true })
     await docs.createIndex({ key: 1, scope: 1, version: 1 }, { unique: true })

@@ -5,8 +5,22 @@ import { randomUUID } from 'node:crypto'
 import { MongoClient } from 'mongodb'
 import express from 'express'
 import { createAPI } from '../server/app.js'
-import { createStore } from '../server/store.js'
+import { applicationDatabase, createStore } from '../server/store.js'
 import { readFile } from 'node:fs/promises'
+
+test('Cluster-only URIs use shopsmart and named databases are preserved', () => {
+  for (const uri of [
+    'mongodb+srv://cluster.example.net/',
+    'mongodb+srv://cluster.example.net/?retryWrites=true&w=majority',
+    'mongodb+srv://cluster.example.net?authSource=admin',
+    'mongodb://127.0.0.1:27017',
+  ]) assert.equal(applicationDatabase(uri), 'shopsmart')
+  for (const uri of [
+    'mongodb+srv://cluster.example.net/project?authSource=admin',
+    'mongodb://localhost:27017,localhost:27018/custom?replicaSet=rs0',
+    'mongodb://localhost:27017/test',
+  ]) assert.equal(applicationDatabase(uri), undefined)
+})
 
 async function exercise(t, uri) {
   const admin = randomUUID(),
